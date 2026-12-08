@@ -1,4 +1,3 @@
-
 import numpy as np
 import pytest
 
@@ -34,11 +33,13 @@ def test_opposite_vectors():
 
 def test_multiple_document_vectors():
     query = np.array([1.0, 0.0])
-    documents = np.array([
-        [1.0, 0.0],
-        [0.0, 1.0],
-        [-1.0, 0.0],
-    ])
+    documents = np.array(
+        [
+            [1.0, 0.0],
+            [0.0, 1.0],
+            [-1.0, 0.0],
+        ]
+    )
 
     scores = cosine_similarity(query, documents)
 

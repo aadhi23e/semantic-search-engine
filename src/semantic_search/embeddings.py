@@ -1,8 +1,11 @@
-
-from typing import Sequence
+import logging
+from collections.abc import Sequence
+from pathlib import Path
 
 import numpy as np
 from sentence_transformers import SentenceTransformer
+
+logger = logging.getLogger(__name__)
 
 
 class EmbeddingModel:
@@ -14,9 +17,21 @@ class EmbeddingModel:
     ) -> None:
         self.model_name = model_name
 
-        self.model = SentenceTransformer(model_name)
+        project_root = Path(__file__).resolve().parents[2]
+        local_model_path = project_root / "models" / "all-MiniLM-L6-v2"
 
-        self.embedding_dimension = self.model.get_sentence_embedding_dimension()
+        # Prefer the project-local model when it is available.
+        if local_model_path.is_dir():
+            model_source = str(local_model_path)
+            logger.info("Loading model from local directory: %s", local_model_path)
+        else:
+            model_source = model_name
+            logger.info(
+                "Loading model from Hugging Face cache or repository: %s", model_name
+            )
+
+        self.model = SentenceTransformer(model_source)
+        self.embedding_dimension = self.model.get_embedding_dimension()
 
     def embed(self, text: str) -> np.ndarray:
         """Convert a single text into an embedding vector."""
@@ -24,12 +39,7 @@ class EmbeddingModel:
         if not text.strip():
             raise ValueError("Text cannot be empty.")
 
-        embedding = self.model.encode(
-            text,
-            convert_to_numpy=True,
-        )
-
-        return embedding
+        return self.model.encode(text, convert_to_numpy=True)
 
     def embed_many(self, texts: Sequence[str]) -> np.ndarray:
         """Convert multiple texts into embedding vectors."""
@@ -40,10 +50,8 @@ class EmbeddingModel:
         if any(not text.strip() for text in texts):
             raise ValueError("Texts cannot contain empty strings.")
 
-        embeddings = self.model.encode(
+        return self.model.encode(
             list(texts),
             convert_to_numpy=True,
             show_progress_bar=True,
         )
-
-        return embeddings

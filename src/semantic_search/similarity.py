@@ -1,4 +1,3 @@
-
 import numpy as np
 
 
@@ -24,9 +23,7 @@ def cosine_similarity(
         raise ValueError("Document embeddings must be a 2-dimensional matrix.")
 
     if query.shape[0] != documents.shape[1]:
-        raise ValueError(
-            "Query and document embeddings must have the same dimensions."
-        )
+        raise ValueError("Query and document embeddings must have the same dimensions.")
 
     if not np.all(np.isfinite(query)) or not np.all(np.isfinite(documents)):
         raise ValueError("Embeddings must contain only finite values.")
